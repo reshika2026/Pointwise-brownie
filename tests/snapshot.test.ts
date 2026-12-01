@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { describe, it, expect, beforeEach } from 'vitest';
-import { findElement, buildSnapshot } from '../lib/snapshot';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { findElement, buildSnapshot, waitForSettle } from '../lib/snapshot';
 
 beforeEach(() => {
     // jsdom has no real layout, so fake a normal element size.
@@ -61,5 +61,14 @@ describe('buildSnapshot labels', () => {
         document.body.innerHTML = '<input id="n" type="text" value="Typed Secret">';
         const labels = buildSnapshot().elements.map((e) => e.label);
         expect(labels).not.toContain('Typed Secret');
+    });
+});
+describe('waitForSettle', () => {
+    it('resolves once the page has been quiet', async () => {
+        vi.useFakeTimers();
+        const p = waitForSettle(300, 5000);
+        vi.advanceTimersByTime(300);
+        await expect(p).resolves.toBeUndefined();
+        vi.useRealTimers();
     });
 });

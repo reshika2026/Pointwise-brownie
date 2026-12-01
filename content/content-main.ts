@@ -5,7 +5,7 @@
 // and attaches action guidance to the user's cursor.
 // ============================================================
 
-import { buildSnapshot } from "../lib/snapshot.js";
+import { buildSnapshot, waitForSettle } from "../lib/snapshot.js";
 import { detectSensitivity } from "../lib/sensitivity.js";
 import { CursorOverlay, type DialogueOptions } from "./overlay.js";
 import { hookFileInputs, ValidationConstraints } from "./file-validator.js";
@@ -143,19 +143,10 @@ function initPointWiseContent(): void {
     overlay.showScanning();
   }
 
-  function collectSnapshotWithHydration(): Promise<ScrubbedSnapshot> {
-    return new Promise((resolve) => {
-      whenDomReady(() => {
-        const first = buildSnapshot();
-        if (first.elements.length >= 3) {
-          resolve(first);
-          return;
-        }
-        setTimeout(() => {
-          resolve(buildSnapshot());
-        }, 550);
-      });
-    });
+  async function collectSnapshotWithHydration(): Promise<ScrubbedSnapshot> {
+    await new Promise<void>((resolve) => whenDomReady(resolve));
+    await waitForSettle();
+    return buildSnapshot();
   }
 
   function requestAiRescan(): void {

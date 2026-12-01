@@ -252,3 +252,21 @@ export function findElement(target: FindTarget): HTMLElement | null {
   // Zero or several matches: never guess.
   return null;
 }
+export function waitForSettle(quietMs = 300, maxMs = 5000): Promise<void> {
+  return new Promise((resolve) => {
+    let quietTimer: ReturnType<typeof setTimeout> | undefined;
+    const observer = new MutationObserver(() => {
+      if (quietTimer) clearTimeout(quietTimer);
+      quietTimer = setTimeout(finish, quietMs);
+    });
+    const maxTimer = setTimeout(finish, maxMs);
+    function finish() {
+      if (quietTimer) clearTimeout(quietTimer);
+      clearTimeout(maxTimer);
+      observer.disconnect();
+      resolve();
+    }
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+    quietTimer = setTimeout(finish, quietMs);
+  });
+}
